@@ -1,0 +1,33 @@
+// The sum of eight numbers, four at once, with the instructions that the C
+// headers name.
+import std.io.stdio.print;
+@@cfg(target_arch = "aarch64")
+import "arm_neon.h";
+@@cfg(target_arch = "x86_64")
+import "immintrin.h";
+
+@@cfg(target_arch = "aarch64")
+def sum(numbers: *i32): i32 {
+    unsafe { return vaddvq_s32(vaddq_s32(*(numbers as *int32x4_t), *((numbers as u64 + 16) as *int32x4_t))); }
+}
+
+@@cfg(target_arch = "x86_64")
+def sum(numbers: *i32): i32 {
+    unsafe {
+        let four: __m128i = _mm_add_epi32(
+            _mm_loadu_si128(numbers as *__m128i), _mm_loadu_si128((numbers as u64 + 16) as *__m128i)
+        );
+        let two: __m128i = _mm_hadd_epi32(four, four);
+        return _mm_cvtsi128_si32(_mm_hadd_epi32(two, two));
+    }
+}
+
+def main(): int {
+    let numbers: vector i32 = [1, 2, 3, 4, 5, 6, 7, 8];
+    let total: i32 = unsafe_sum(&numbers);
+    if (total != 36) { return 1; };
+    print("summed");
+    return 0;
+}
+
+def unsafe_sum(numbers: &vector i32): i32 { unsafe { return sum(&(*numbers)[0]); } }
