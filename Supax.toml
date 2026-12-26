@@ -1,0 +1,13 @@
+[package]
+name = "c_vectors"
+version = "0.1.2"
+description = "The C headers of the vector and processor instructions of x86 and ARM"
+license = "Apache-2.0 WITH LLVM-exception"
+repository = "https://github.com/supax0/c_vectors"
+
+[package.names]
+ar = "سي_متجهات"
+
+[dependencies]
+
+[lib]
